@@ -1,0 +1,4 @@
+Model,Parameters,Best epoch,Val Dice,Test Dice,Test IoU,Test Precision,Test Recall,Test Dice SD,Test HD95 (px),Pooled Dice,Pooled IoU,Slice sensitivity,Slice specificity
+U-Net,4368073,12,0.8205,0.814,0.7012,0.8089,0.8482,0.1215,14.3624,0.8173,0.691,0.9559,0.8468
+Attention U-Net,4417937,18,0.8166,0.8126,0.7001,0.8183,0.8359,0.126,14.0383,0.8156,0.6886,0.9492,0.9193
+Residual Attention U-Net,4616203,8,0.8277,0.8121,0.6959,0.8195,0.8313,0.1079,13.2591,0.8114,0.6827,0.9627,0.942

@@ -1,0 +1,36 @@
+# Virtual environment
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Training data and training outputs
+work/
+runs/
+kaggle_3m/
+*.npz
+last.pt
+
+# models weights
+*.pth
+*.pt
+
+# Logs, temporary files and archives
+*.log
+*.tmp
+*.zip
+
+# Editor and system files
+.vscode/
+.idea/
+.ipynb_checkpoints/
+Thumbs.db
+desktop.ini
+.DS_Store
+~$*

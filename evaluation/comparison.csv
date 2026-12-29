@@ -1,0 +1,7 @@
+Source,Data and protocol,WT Dice,TC Dice,ET Dice,Mean Dice,Trained by this project,Directly comparable to IEEE base paper
+NeuroFocusNet (published),"BraTS 2023, 3D, authors' held-out subset",0.9268,0.9081,0.8707,0.9018,No,Reference
+MONAI SegResNet (published by its authors),"BraTS 2018 validation, 3D",0.9026,0.8559,0.7905,0.8518,No,No
+"MONAI SegResNet (integration check, our run)","6 BraTS-format cases, probably seen in its training",0.9296,0.9160,0.8257,0.8904,No,No
+U-Net,"TCGA-LGG, 2D, 22 test patients",0.8140,,,,Yes,No
+Attention U-Net,"TCGA-LGG, 2D, 22 test patients",0.8126,,,,Yes,No
+Residual Attention U-Net,"TCGA-LGG, 2D, 22 test patients",0.8121,,,,Yes,No

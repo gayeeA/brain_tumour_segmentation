@@ -1,0 +1,4 @@
+comparison,mean_dice_difference,ci95_low,ci95_high
+Attention U-Net minus U-Net,-0.0014,-0.0142,0.0115
+Residual Attention U-Net minus Attention U-Net,-0.0005,-0.0216,0.0232
+Residual Attention U-Net minus U-Net,-0.0018,-0.0249,0.0196
