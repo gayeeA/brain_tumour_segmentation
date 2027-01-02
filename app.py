@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 from PIL import Image
 
-from models.architecture import MODEL_DIR, load_slice_model, load_volume_model
+from models.architecture import MODEL_DIR, load_slice_model, load_volume_model, volume_model_path
 from utils import inference as inf
 from utils.metrics import overlap_metrics
 from utils.visualization import COLORS, label_layers, overlay, plane, to_gray8
@@ -20,7 +20,7 @@ from utils.visualization import COLORS, label_layers, overlay, plane, to_gray8
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SAMPLES = os.path.join(ROOT, "sample_data")
 MODE_2D = "2D MRI slice / volume - Attention U-Net (trained in this project)"
-MODE_3D = "3D multimodal (FLAIR, T1, T1ce, T2) - WT / TC / ET (pretrained model)"
+MODE_3D = "3D multimodal (FLAIR, T1, T1ce, T2) - WT / TC / ET"
 SLICE_NAMES = {"Attention U-Net (main model)": "attention_unet", "U-Net (baseline)": "unet",
                "Residual Attention U-Net (improved variant)": "res_attention_unet"}
 
@@ -118,7 +118,7 @@ def run_2d_slice(model_name):
         return
     with st.spinner("Loading model and running inference..."):
         model, ck = slice_model(model_name)
-        prob = inf.predict_slices(model, img[None])[0]
+        prob = inf.predict_slices(model, img[None], tta=True)[0]
     mask = prob > threshold
     st.subheader("Result")
     gray = to_gray8(img[1])
@@ -183,7 +183,7 @@ def run_2d_volume(model_name):
     if st.button("Segment tumour", type="primary"):
         with st.spinner("Running inference on every slice..."):
             model, _ = slice_model(model_name)
-            mask, stack, mask_lps = inf.predict_volume_2d(model, t1, flair, t1ce)
+            mask, stack, mask_lps = inf.predict_volume_2d(model, t1, flair, t1ce, tta=True)
         st.session_state["res2d"] = (stack[1], mask_lps * 2, inf.nifti_bytes(mask, flair),
                                      float(mask.sum()) * float(np.prod(flair.header.get_zooms()[:3])) / 1000,
                                      tuple(u.file_id for u in ups), model_name)
@@ -196,8 +196,10 @@ def run_2d_volume(model_name):
 
 
 def run_3d():
-    st.info("This mode uses a **pretrained** SegResNet from the MONAI Model Zoo (trained by its authors on "
-            "BraTS 2018). It was not trained in this project.")
+    tuned = "finetuned" in os.path.basename(volume_model_path())
+    st.info("This mode uses a SegResNet from the MONAI Model Zoo (pretrained by its authors on BraTS 2018)"
+            + (", **fine-tuned in this project** on BraTS 2020." if tuned else ". It was not trained in this project."))
+    tta = st.checkbox("Higher accuracy: average 8 flipped versions (several times slower)", value=False)
     st.write("Input must be **skull-stripped, co-registered, 1 mm** MRI in BraTS format.")
     example = sample_path("volume_case")
     options = ["Four separate NIfTI files", "One 4D NIfTI (FLAIR, T1, T1ce, T2)"]
@@ -229,12 +231,13 @@ def run_3d():
     for col, m in zip(st.columns(4), ("FLAIR", "T1", "T1ce", "T2")):
         a = inf.to_lps(volumes[m])[0]
         col.image(to_gray8(a[:, :, a.shape[2] // 2]).T, caption=m, width="stretch")
+    key = (key, tta)
     brain = np.asanyarray(volumes["FLAIR"].dataobj) != 0
     if brain.mean() > 0.6:
         st.warning("The volume does not look skull-stripped (most voxels are non-zero). Results will be unreliable.")
     if st.button("Segment tumour", type="primary"):
-        with st.spinner("Running 3D inference (about 10-60 s on a CPU)..."):
-            labels, regions, stack = inf.predict_volume_3d(volume_model(), volumes)
+        with st.spinner("Running 3D inference (a few minutes on a CPU)..." if tta else "Running 3D inference (about 10-60 s on a CPU)..."):
+            labels, regions, stack = inf.predict_volume_3d(volume_model(), volumes, tta=tta)
         lps = np.zeros(regions.shape[1:], np.uint8)
         lps[regions[1]] = 2
         lps[regions[0]] = 1
@@ -265,9 +268,9 @@ with st.sidebar:
         kind = st.radio("Input type", ["Single slice (TIFF / PNG)", "NIfTI volumes"])
         if os.path.isfile(os.path.join(MODEL_DIR, model_name + ".pth")):
             ck = slice_model(model_name)[1]
-            st.caption(f"Trained here on TCGA-LGG (77 patients). Best epoch {ck['epoch']}, "
+            st.caption(f"Trained here on TCGA-LGG (77 patients), {ck['epoch']} epochs, "
                        f"validation Dice {ck['val_dice']:.3f}. Segments FLAIR abnormality (whole tumour) only.")
-    results = os.path.join(ROOT, "evaluation", "results.csv")
+    results = os.path.join(ROOT, "evaluation", "improved_results", "summary.csv")
     if os.path.exists(results):
         with st.expander("Measured test results"):
             st.dataframe(pd.read_csv(results), hide_index=True)

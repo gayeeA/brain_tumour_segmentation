@@ -32,3 +32,12 @@ def hd95(pred, ref, spacing=None):
     d_to_ref = ndimage.distance_transform_edt(~sr, sampling=spacing)[sp]
     d_to_pred = ndimage.distance_transform_edt(~sp, sampling=spacing)[sr]
     return float(np.percentile(np.concatenate([d_to_ref, d_to_pred]), 95))
+
+
+def voxel_accuracy(pred, ref, brain):
+    """Share of correctly labelled brain voxels, and the share an EMPTY prediction would get right.
+
+    Tumour is a small part of the brain, so the second number is high as well. Always report both, with Dice.
+    """
+    pred, ref, brain = (np.asarray(a, bool) for a in (pred, ref, brain))
+    return {"voxel_accuracy": float((pred == ref)[brain].mean()), "empty_mask_accuracy": float((~ref)[brain].mean())}

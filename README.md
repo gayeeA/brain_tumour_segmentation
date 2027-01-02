@@ -30,10 +30,25 @@ Open http://localhost:8501. Python 3.10 or later, 8 GB RAM; no GPU. All weights 
 ## Models
 | File | Origin |
 |---|---|
-| models/unet.pth, attention_unet.pth, res_attention_unet.pth | trained in this project (TCGA-LGG, 25 epochs, seed 42) |
+| models/unet.pth, attention_unet.pth, res_attention_unet.pth | trained in this project (TCGA-LGG, ImageNet-pretrained encoder, 40 epochs, seed 42) |
 | models/pretrained_segresnet_brats.pt | **pretrained**, MONAI Model Zoo brats_mri_segmentation 0.4.0, Apache-2.0; not trained here |
 
-## Measured results: 22 unseen test patients (2D, FLAIR abnormality)
+## Improved 2D models: same 22 test patients
+Retrained with an ImageNet-pretrained ResNet-34 encoder, 256x256 input and stronger augmentation (40 epochs, seed 42).
+Threshold 0.5; the improved models average the prediction with its left-right flip.
+
+| Model | Original Dice | Improved Dice | Change (95% CI) | IoU | Precision | Recall | HD95 px |
+|---|---|---|---|---|---|---|---|
+| U-Net | 0.814 | **0.867** | +0.053 (0.014 to 0.105) | 0.779 | 0.900 | 0.851 | 9.4 |
+| Attention U-Net | 0.813 | **0.873** | +0.060 (0.016 to 0.118) | 0.788 | 0.889 | 0.867 | 9.3 |
+| Residual Attention U-Net | 0.812 | **0.871** | +0.059 (0.023 to 0.103) | 0.782 | 0.891 | 0.861 | 9.6 |
+| Average of all three | 0.826 | **0.874** | +0.048 (0.008 to 0.102) | 0.787 | 0.897 | 0.864 | 9.0 |
+
+These weights are in `models/`; the originals are kept in `models/original/`. Details: `evaluation/improved_results/`.
+Reproduce: `python training/train_pretrained.py --model unet --data work/lgg.npz --split training/split.json`, then
+`python evaluation/compare_before_after.py --data work/lgg.npz`.
+
+## Original 2D models: 22 unseen test patients (FLAIR abnormality)
 | Model | Val Dice | Test Dice | IoU | Precision | Recall | HD95 px |
 |---|---|---|---|---|---|---|
 | U-Net | 0.821 | 0.814 | 0.701 | 0.809 | 0.848 | 14.4 |

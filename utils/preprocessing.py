@@ -3,7 +3,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-INPUT_SIZE = 160          # network input resolution of the 2D models
+INPUT_SIZE = 160          # default input resolution; newer checkpoints store their own
 
 
 def normalize_channels(x):
@@ -21,7 +21,7 @@ def normalize_channels(x):
     return out
 
 
-def prepare_slice(img):
-    """(3, H, W) raw slice [T1 pre-contrast, FLAIR, T1 post-contrast] -> (3, 160, 160) tensor."""
+def prepare_slice(img, size=INPUT_SIZE):
+    """(3, H, W) raw slice [T1 pre-contrast, FLAIR, T1 post-contrast] -> (3, size, size) tensor."""
     x = torch.from_numpy(normalize_channels(img))[None]
-    return F.interpolate(x, size=(INPUT_SIZE, INPUT_SIZE), mode="bilinear", align_corners=False)[0]
+    return F.interpolate(x, size=(size, size), mode="bilinear", align_corners=False)[0]
