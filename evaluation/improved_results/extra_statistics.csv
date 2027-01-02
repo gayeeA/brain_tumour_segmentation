@@ -1,0 +1,4 @@
+model,parameters,dice_sd,pooled_dice,slice_sensitivity,slice_specificity
+unet,24451585,0.1099,0.8934,0.9424,0.9607
+attention_unet,24542981,0.1099,0.8988,0.9458,0.9731
+res_attention_unet,24724359,0.0987,0.895,0.9424,0.9669

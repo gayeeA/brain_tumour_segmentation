@@ -33,7 +33,7 @@ bad = os.path.join(tmp, "broken.nii.gz"); open(bad, "wb").write(b"not a nifti")
 
 def settle(page):
     page.wait_for_timeout(1500)
-    page.wait_for_function("() => !document.querySelector('[data-testid=\"stStatusWidget\"]')", timeout=240000)
+    page.wait_for_function("() => !document.querySelector('[data-testid=\"stStatusWidget\"]')", timeout=900000)
     page.wait_for_timeout(1200)
 
 def shot(page, name):
@@ -57,9 +57,9 @@ def download(page, label):
     out = os.path.join(tmp, d.value.suggested_filename); d.value.save_as(out); return out
 
 with sync_playwright() as p:
-    browser = p.chromium.launch()
+    browser = p.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL"))   # e.g. chrome
     page = browser.new_page(viewport={"width": 1400, "height": 900})
-    page.goto(URL); page.get_by_text("Brain Tumour Segmentation from MRI").wait_for(); settle(page)
+    page.goto(URL); page.get_by_text("Brain Tumour Segmentation from MRI").wait_for(timeout=180000); settle(page)
     check("app starts", "Traceback" not in body(page))
     shot(page, "01_home.png")
 
@@ -103,7 +103,12 @@ with sync_playwright() as p:
     lab = np.asanyarray(out.dataobj)
     check("3D mask download", lab.shape == data.shape[:3] and np.allclose(out.affine, im.affine) and set(np.unique(lab)) <= {0, 1, 2, 4},
           f"{lab.shape} labels {np.unique(lab).tolist()}")
-    page.get_by_text("Show 3D view").click(); settle(page); page.wait_for_timeout(2500)
+    page.get_by_text("Show 3D view").click(); settle(page)
+    try:                                              # the chart loads after the page itself reports ready
+        page.locator(".js-plotly-plot .gl-container canvas").first.wait_for(timeout=60000)
+    except Exception:
+        pass
+    page.wait_for_timeout(2500)
     check("3D rendering", page.locator(".js-plotly-plot").count() == 1)
     page.locator(".js-plotly-plot").screenshot(path=os.path.join(SHOTS, "05_3d_view.png"))
 

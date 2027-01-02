@@ -26,7 +26,7 @@ SLICE_NAMES = {"Attention U-Net (main model)": "attention_unet", "U-Net (baselin
 
 st.set_page_config(page_title="Brain Tumour Segmentation", layout="wide")
 st.markdown("""<style>
-.block-container{padding-top:2rem;max-width:1150px}
+.block-container{padding-top:4.5rem;max-width:1150px}
 .hero{background:#12263f;border-left:8px solid #0f7c80;border-radius:8px;padding:18px 24px;margin-bottom:14px}
 .hero h1{color:#fff;font-size:1.7rem;margin:0;padding:0}.hero p{color:#cfe8e8;margin:6px 0 0}
 </style>

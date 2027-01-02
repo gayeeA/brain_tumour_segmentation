@@ -2,7 +2,7 @@ check,passed,detail
 "app starts",True,""
 "2D slice preview",True,""
 "2D slice inference and overlay",True,""
-"2D mask download",True,"(256, 256) 2614 px"
+"2D mask download",True,"(256, 256) 2477 px"
 "rejects JPEG",True,""
 "rejects grayscale PNG",True,""
 "bundled slice with annotation",True,""
